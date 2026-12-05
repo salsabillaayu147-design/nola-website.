@@ -15,6 +15,10 @@ import { SplitText } from "gsap/SplitText";
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother, SplitText);
 
+// Saat scroll turun: animasi main. Saat scroll naik melewati titik awalnya:
+// animasi berbalik (elemen keluar lagi), lalu main ulang saat turun kembali.
+const TA = "play none none reverse";
+
 export default function useNolaAnimations(rootRef) {
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -67,7 +71,7 @@ export default function useNolaAnimations(rootRef) {
         /* ---------------------------------------------------------
            2. HELPER: reveal teks per baris (SplitText)
         --------------------------------------------------------- */
-        const revealLines = (el, { delay = 0, scroll = true } = {}) => {
+        const revealLines = (el, { delay = 0, scroll = true, onAnim } = {}) => {
           SplitText.create(el, {
             type: "lines",
             mask: "lines",
@@ -75,41 +79,49 @@ export default function useNolaAnimations(rootRef) {
             maskClass: "split-mask",
             autoSplit: true,
             onSplit(self) {
-              return gsap.from(self.lines, {
+              const anim = gsap.from(self.lines, {
                 yPercent: 110,
                 duration: 1.1,
                 ease: "power4.out",
                 stagger: 0.1,
                 delay,
                 scrollTrigger: scroll
-                  ? { trigger: el, start: "top 88%", toggleActions: "play none none none" }
+                  ? { trigger: el, start: "top 88%", toggleActions: TA }
                   : undefined,
               });
+              onAnim?.(anim);
+              return anim;
             },
           });
         };
 
         // Tombol punya transisi CSS (hover). Selama animasi masuk transisi itu
         // dimatikan supaya tidak bentrok dengan GSAP, lalu style inline dibersihkan.
-        const enterButton = (el, vars) =>
-          gsap.from(el, {
-            opacity: 0, y: 24, duration: 0.9, ease: "power3.out", ...vars,
+        const enterButton = (el, vars = {}) => {
+          const st = vars.scrollTrigger
+            ? { ...vars.scrollTrigger, toggleActions: TA, onLeaveBack: () => el.classList.add("is-animating") }
+            : undefined;
+          return gsap.from(el, {
+            opacity: 0, y: 24, duration: 0.9, ease: "power3.out", ...vars, scrollTrigger: st,
             onStart: () => el.classList.add("is-animating"),
+            onReverseComplete: () => el.classList.add("is-animating"),
             onComplete: () => {
               el.classList.remove("is-animating");
               gsap.set(el, { clearProps: "transform,opacity" });
             },
           });
+        };
 
         /* ---------------------------------------------------------
            3. HERO (animasi saat halaman dibuka)
         --------------------------------------------------------- */
-        revealLines(one(".hero-content h1"), { delay: 0.2, scroll: false });
-        revealLines(one(".hero-description"), { delay: 0.6, scroll: false });
+        const heroAnims = {}; // disimpan supaya bisa diputar ulang
+        revealLines(one(".hero-content h1"), { delay: 0.2, scroll: false, onAnim: (a) => (heroAnims.h1 = a) });
+        revealLines(one(".hero-description"), { delay: 0.6, scroll: false, onAnim: (a) => (heroAnims.desc = a) });
 
-        gsap.from(".hero-label", { opacity: 0, y: 20, duration: 0.9, delay: 0.1, ease: "power3.out" });
-        enterButton(one(".hero-button"), { delay: 1 });
-        gsap.from(".hero-subtitle", { opacity: 0, y: 24, duration: 0.9, delay: 1.12, ease: "power3.out" });
+        heroAnims.label = gsap.from(".hero-label", { opacity: 0, y: 20, duration: 0.9, delay: 0.1, ease: "power3.out" });
+        heroAnims.button = enterButton(one(".hero-button"), { delay: 1 });
+        heroAnims.sub = gsap.from(".hero-subtitle", { opacity: 0, y: 24, duration: 0.9, delay: 1.12, ease: "power3.out" });
 
         // Lingkaran biru: muncul lalu "bernapas" pelan
         gsap.fromTo(
@@ -123,11 +135,18 @@ export default function useNolaAnimations(rootRef) {
         );
 
         // HP masuk dengan scale + slide, lalu melayang pelan
-        gsap.from(".hero-mockup", { y: 150, scale: 0.86, opacity: 0, duration: 1.7, delay: 0.4, ease: "expo.out" });
+        heroAnims.mockup = gsap.from(".hero-mockup", { y: 150, scale: 0.86, opacity: 0, duration: 1.7, delay: 0.4, ease: "expo.out" });
         gsap.to(".hero-mockup img", { y: -14, rotation: 1.2, duration: 2.8, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
         // Husky muncul setelah HP, lalu floating
-        gsap.from(".hero-husky-wrap", { y: 90, scale: 0.8, opacity: 0, duration: 1.3, delay: 1.0, ease: "back.out(1.5)" });
+        heroAnims.husky = gsap.from(".hero-husky-wrap", { y: 90, scale: 0.8, opacity: 0, duration: 1.3, delay: 1.0, ease: "back.out(1.5)" });
+
+        // Kembali ke hero dari bawah -> animasi masuk hero diputar ulang
+        ScrollTrigger.create({
+          trigger: ".hero-section",
+          start: "bottom 45%",
+          onEnterBack: () => Object.values(heroAnims).forEach((a) => a?.restart()),
+        });
         gsap.to(".hero-husky", { y: -12, duration: 2, ease: "sine.inOut", yoyo: true, repeat: -1 });
 
         /* ---------------------------------------------------------
@@ -139,7 +158,7 @@ export default function useNolaAnimations(rootRef) {
           else {
             gsap.from(el, {
               opacity: 0, y: 28, duration: 0.9, ease: "power3.out",
-              scrollTrigger: { trigger: el, start: "top 90%" },
+              scrollTrigger: { trigger: el, start: "top 90%", toggleActions: TA },
             });
           }
         });
@@ -150,6 +169,8 @@ export default function useNolaAnimations(rootRef) {
           start: "top 90%",
           onEnter: (els) =>
             gsap.to(els, { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, ease: "power3.out", overwrite: true }),
+          onLeaveBack: (els) =>
+            gsap.to(els, { opacity: 0, y: 36, duration: 0.5, ease: "power2.in", overwrite: true }),
         });
 
         /* ---------------------------------------------------------
@@ -187,7 +208,7 @@ export default function useNolaAnimations(rootRef) {
         /* ---------------------------------------------------------
            6. B. A NEW LANGUAGE
         --------------------------------------------------------- */
-        const bTrigger = { trigger: ".books-visual", start: "top 75%" };
+        const bTrigger = { trigger: ".books-visual", start: "top 75%", toggleActions: TA };
         gsap.from(".books-circle", { scale: 0.7, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: bTrigger });
         gsap.from([".book-grammar", ".book-vocab", ".books-headphones"], {
           y: 90, opacity: 0, scale: 0.9, duration: 1.3, ease: "power3.out", stagger: 0.18, delay: 0.15,
@@ -195,7 +216,7 @@ export default function useNolaAnimations(rootRef) {
         });
         gsap.from(".pace-potential > div", {
           opacity: 0, y: 24, duration: 0.9, stagger: 0.15, ease: "power3.out",
-          scrollTrigger: { trigger: ".pace-potential", start: "top 90%" },
+          scrollTrigger: { trigger: ".pace-potential", start: "top 90%", toggleActions: TA },
         });
 
         /* ---------------------------------------------------------
@@ -208,7 +229,7 @@ export default function useNolaAnimations(rootRef) {
 
         gsap.from(".rhythm-circle", {
           scale: 0.7, opacity: 0, duration: 1.4, ease: "expo.out",
-          scrollTrigger: { trigger: body, start: "top 80%" },
+          scrollTrigger: { trigger: body, start: "top 80%", toggleActions: TA },
         });
 
         if (desktop) {
@@ -222,7 +243,7 @@ export default function useNolaAnimations(rootRef) {
           // HP Speaking (di depan) masuk lebih dulu saat section terlihat
           gsap.to(speak, {
             opacity: 1, x: 0, y: 0, scale: 1, duration: 1.2, ease: "power3.out",
-            scrollTrigger: { trigger: body, start: "top 75%" },
+            scrollTrigger: { trigger: body, start: "top 75%", toggleActions: TA },
           });
 
           // HP Vocabulary menyusul dari belakang saat scroll sampai fitur "Vocabulary"
@@ -248,15 +269,15 @@ export default function useNolaAnimations(rootRef) {
           gsap.set([vocab, speak], { opacity: 0, y: 50 });
           gsap.to(speak, {
             opacity: 1, y: 0, duration: 1, ease: "power3.out",
-            scrollTrigger: { trigger: ".rhythm-visual", start: "top 85%" },
+            scrollTrigger: { trigger: ".rhythm-visual", start: "top 85%", toggleActions: TA },
           });
           gsap.to(vocab, {
             opacity: 1, y: 0, duration: 1, delay: 0.45, ease: "power3.out",
-            scrollTrigger: { trigger: ".rhythm-visual", start: "top 85%" },
+            scrollTrigger: { trigger: ".rhythm-visual", start: "top 85%", toggleActions: TA },
           });
           gsap.from(items, {
             opacity: 0, y: 24, duration: 0.8, stagger: 0.1, ease: "power3.out",
-            scrollTrigger: { trigger: ".rhythm-list", start: "top 88%" },
+            scrollTrigger: { trigger: ".rhythm-list", start: "top 88%", toggleActions: TA },
           });
         }
 
@@ -270,13 +291,18 @@ export default function useNolaAnimations(rootRef) {
           start: "top 90%",
           onEnter: (els) =>
             gsap.to(els, { opacity: 1, y: 0, scale: 1, rotation: 0, duration: 1.3, ease: "expo.out", stagger: 0.18, overwrite: true }),
+          onLeaveBack: (els) =>
+            gsap.to(els, {
+              opacity: 0, y: 140, scale: 0.92, duration: 0.6, ease: "power2.in", overwrite: true,
+              rotation: (i, el) => tilt[figs.indexOf(el)] ?? 0,
+            }),
         });
 
         /* ---------------------------------------------------------
            9. E. CAMERA TRANSLATOR
         --------------------------------------------------------- */
         const camTl = gsap.timeline({
-          scrollTrigger: { trigger: ".camera-visual", start: "top 75%" },
+          scrollTrigger: { trigger: ".camera-visual", start: "top 75%", toggleActions: TA },
         });
         camTl
           .from(".camera-circle", { scale: 0.7, opacity: 0, duration: 1.3, ease: "expo.out" }, 0)
@@ -287,7 +313,7 @@ export default function useNolaAnimations(rootRef) {
 
         gsap.from(".camera-steps li", {
           opacity: 0, y: 18, duration: 0.7, stagger: 0.12, ease: "power3.out",
-          scrollTrigger: { trigger: ".camera-steps", start: "top 92%" },
+          scrollTrigger: { trigger: ".camera-steps", start: "top 92%", toggleActions: TA },
         });
 
         /* ---------------------------------------------------------
@@ -295,17 +321,17 @@ export default function useNolaAnimations(rootRef) {
         --------------------------------------------------------- */
         gsap.from(".cta-circle", {
           scale: 0.65, opacity: 0, duration: 1.5, ease: "expo.out",
-          scrollTrigger: { trigger: ".cta-visual", start: "top 80%" },
+          scrollTrigger: { trigger: ".cta-visual", start: "top 80%", toggleActions: TA },
         });
         gsap.from(".cta-husky-wrap", {
           y: 80, scale: 0.85, opacity: 0, duration: 1.3, delay: 0.2, ease: "back.out(1.4)",
-          scrollTrigger: { trigger: ".cta-visual", start: "top 80%" },
+          scrollTrigger: { trigger: ".cta-visual", start: "top 80%", toggleActions: TA },
         });
         gsap.to(".cta-husky", { y: -12, duration: 2.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
-        enterButton(one(".cta-button"), { scrollTrigger: { trigger: ".cta-button", start: "top 95%" } });
+        enterButton(one(".cta-button"), { scrollTrigger: { trigger: ".cta-button", start: "top 95%", toggleActions: TA } });
         gsap.from(".cta-content small", {
           opacity: 0, y: 24, duration: 0.9, delay: 0.12, ease: "power3.out",
-          scrollTrigger: { trigger: ".cta-button", start: "top 95%" },
+          scrollTrigger: { trigger: ".cta-button", start: "top 95%", toggleActions: TA },
         });
 
         /* ---------------------------------------------------------
@@ -313,11 +339,11 @@ export default function useNolaAnimations(rootRef) {
         --------------------------------------------------------- */
         gsap.from(".footer-logo", {
           yPercent: 40, opacity: 0, duration: 1.3, ease: "power4.out",
-          scrollTrigger: { trigger: ".footer", start: "top 90%" },
+          scrollTrigger: { trigger: ".footer", start: "top 90%", toggleActions: TA },
         });
         gsap.from([".footer-brand p", ".footer-col", ".footer-bottom"], {
           opacity: 0, y: 30, duration: 1, stagger: 0.12, ease: "power3.out",
-          scrollTrigger: { trigger: ".footer", start: "top 88%" },
+          scrollTrigger: { trigger: ".footer", start: "top 88%", toggleActions: TA },
         });
 
         /* ---------------------------------------------------------
