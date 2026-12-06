@@ -2,23 +2,23 @@ import { ArrowUpRight } from "lucide-react";
 import "./Navbar.css";
 
 // Menu Navbar. Setiap menu = satu halaman sendiri.
-//  - key  : nama halaman (dipakai untuk menandai menu yang sedang aktif)
-//  - href : alamat halaman
-//
-// Saat ini baru halaman Beranda yang sudah dibuat.
-// Halaman Fitur dan Tentang akan dibuat nanti.
+//  - key    : nama halaman (dipakai untuk menandai menu yang sedang aktif)
+//  - path   : alamat halaman (dipakai saat kita sedang di halaman lain)
+//  - anchor : tujuan saat menu itu sudah aktif (kembali ke atas halaman)
 const menuItems = [
-  { key: "home", label: "Beranda", href: "#home" },
-  { key: "features", label: "Fitur", href: "/fitur" },
-  { key: "about", label: "Tentang", href: "/tentang" },
+  { key: "home", label: "Beranda", path: "/", anchor: "#home" },
+  { key: "features", label: "Fitur", path: "/fitur", anchor: "#fitur-top" },
+  { key: "about", label: "Tentang", path: "/tentang", anchor: "#home" },
 ];
 
 // activePage = halaman yang sedang dibuka.
 // Setiap halaman memanggil: <Navbar activePage="home" /> (atau "features", "about").
 function Navbar({ activePage = "home" }) {
+  const current = menuItems.find((item) => item.key === activePage);
+
   return (
     <nav className="navbar">
-      <a href="#home" className="navbar-logo">
+      <a href={current ? current.anchor : "/"} className="navbar-logo">
         NOLA<span>.</span>
       </a>
 
@@ -26,7 +26,7 @@ function Navbar({ activePage = "home" }) {
         {menuItems.map((item) => (
           <a
             key={item.key}
-            href={item.href}
+            href={activePage === item.key ? item.anchor : item.path}
             className={activePage === item.key ? "active" : ""}
             aria-current={activePage === item.key ? "page" : undefined}
           >
