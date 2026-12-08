@@ -1,0 +1,29 @@
+/* =====================================================================
+   pageTransition.css  -  Gaya transisi antarhalaman (dipakai PageRouter.jsx)
+
+   Yang bertransisi adalah semua isi halaman KECUALI Navbar, sehingga
+   Navbar tetap diam. Hanya opacity + transform (ringan untuk GPU).
+
+   - Keluar : fase data-phase="leaving" memudarkan halaman lama (CSS).
+   - Masuk  : dijalankan PageRouter.jsx lewat Web Animations API,
+              dimulai di frame pertama halaman baru.
+===================================================================== */
+
+.page-shell > :not(.navbar) {
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.page-shell[data-phase="leaving"] > :not(.navbar) {
+  opacity: 0;
+  transform: translate3d(0, -10px, 0);
+  transition: opacity var(--pt-exit, 160ms) ease-in-out, transform var(--pt-exit, 160ms) ease-in-out;
+}
+
+/* Pengguna yang mematikan animasi di sistemnya: tanpa transisi */
+@media (prefers-reduced-motion: reduce) {
+  .page-shell > :not(.navbar) {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
