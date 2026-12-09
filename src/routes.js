@@ -10,12 +10,12 @@
 // =====================================================================
 import App from "./App.jsx";
 import FeaturesPage from "./pages/FeaturesPage.jsx";
-// import AboutPage from "./pages/AboutPage.jsx";
+import AboutPage from "./pages/AboutPage.jsx";
 
 export const routes = {
   "/": App,
   "/fitur": FeaturesPage,
-  // "/tentang": AboutPage,
+  "/tentang": AboutPage,
 };
 
 // Alamat yang tidak ada di daftar (misalnya /tentang sebelum halamannya

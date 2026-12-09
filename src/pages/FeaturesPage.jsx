@@ -108,7 +108,7 @@ function FeaturesPage() {
 
             <div className="ft-wrap">
               <div className="ft-hero-top">
-                <p className="ft-label ft-hero-crumb">NOLA&nbsp;&nbsp;/&nbsp;&nbsp;THE FEATURES</p>
+                <p className="ft-label ft-hero-crumb">THE FEATURES</p>
                 <p className="ft-hero-tagline">A closer look at your learning toolkit</p>
               </div>
 
@@ -126,15 +126,19 @@ function FeaturesPage() {
 
               <div className="ft-toolkit">
                 <a href="#grammar" className="ft-label ft-toolkit-label" data-hero-fade>
-                  EXPLORE THE TOOLKIT <ArrowDown size={14} strokeWidth={2} />
+                  EXPLORE FEATURES <ArrowDown size={14} strokeWidth={2} />
                 </a>
 
                 <nav className="ft-toolkit-list" aria-label="Daftar fitur" data-stagger>
-                  {toolkit.map((item) => (
-                    <a key={item.no} href={item.href} data-item>
-                      <span>{item.no}</span>
-                      {item.label}
-                    </a>
+                  {[toolkit.slice(0, 4), toolkit.slice(4)].map((row, i) => (
+                    <div className="ft-toolkit-row" key={i}>
+                      {row.map((item) => (
+                        <a key={item.no} href={item.href} data-item>
+                          <span>{item.no}</span>
+                          {item.label}
+                        </a>
+                      ))}
+                    </div>
                   ))}
                 </nav>
               </div>

@@ -8,7 +8,7 @@ import "./Navbar.css";
 const menuItems = [
   { key: "home", label: "Beranda", path: "/", anchor: "#home" },
   { key: "features", label: "Fitur", path: "/fitur", anchor: "#fitur-top" },
-  { key: "about", label: "Tentang", path: "/tentang", anchor: "#home" },
+  { key: "about", label: "Tentang", path: "/tentang", anchor: "#about-top" },
 ];
 
 // activePage = halaman yang sedang dibuka.
