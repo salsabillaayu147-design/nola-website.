@@ -13,7 +13,7 @@
 //   data-parallax = dekorasi bergerak halus mengikuti scroll
 // =====================================================================
 import { useRef } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Volume2 } from "lucide-react";
 import Navbar from "../components/Navbar";
 import useAboutAnimations from "../hooks/useAboutAnimations";
 
@@ -21,6 +21,7 @@ import useAboutAnimations from "../hooks/useAboutAnimations";
 import husky from "../assets/husky.png";
 import grammarBook from "../assets/english grammar book.png";
 import vocabBook from "../assets/everyday words book.png";
+import headphones from "../assets/headphones.png";
 
 import "./AboutPage.css";
 
@@ -232,15 +233,38 @@ function AboutPage() {
           {/* ================= 03 LEARNING APPROACH ================= */}
           <section id="approach" className="ab-section ab-approach">
             <div className="ab-approach-blob" data-parallax="4" aria-hidden="true"></div>
-            <Spark className="ab-approach-spark" data-parallax="-8" />
             <span className="ab-dots ab-approach-dots" data-parallax="-6" aria-hidden="true"></span>
 
             <div className="ab-approach-visual" aria-hidden="false">
-              <span className="ab-ring ab-approach-ring-1" data-parallax="-3" aria-hidden="true"></span>
-              <span className="ab-ring ab-approach-ring-2" data-parallax="-4" aria-hidden="true"></span>
-              <div className="ab-circle ab-approach-circle" data-parallax="5" aria-hidden="true"></div>
-              <div className="ab-approach-book" data-piece>
-                <img src={vocabBook} alt="NOLA Vocabulary book" width="311" height="373" />
+              {/* Semua objek memakai koordinat persen di dalam .ab-approach-art,
+                  jadi komposisinya ikut mengecil/membesar utuh di semua layar. */}
+              <div className="ab-approach-art">
+                <span className="ab-ring ab-approach-ring-1" data-parallax="-3" aria-hidden="true"></span>
+                <div className="ab-circle ab-approach-circle" data-parallax="5" aria-hidden="true"></div>
+                <span className="ab-ring ab-approach-ring-2" data-parallax="-4" aria-hidden="true"></span>
+                <div className="ab-circle ab-approach-disc" data-parallax="3" aria-hidden="true"></div>
+                <Spark className="ab-approach-spark ab-approach-spark-1" data-parallax="-8" />
+                <Spark className="ab-approach-spark ab-approach-spark-2" data-parallax="-6" />
+
+                <div className="ab-approach-book" data-piece>
+                  <img className="ab-approach-phones" src={headphones} alt="" width="303" height="303" />
+                  <img className="ab-approach-bookimg" src={vocabBook} alt="NOLA Vocabulary book" width="311" height="373" />
+
+                  <div className="ab-vocab-card ab-vocab-card-progress" aria-hidden="true">
+                    <strong>progress</strong>
+                    <span className="ab-vocab-ipa">
+                      <em>/ˈprɑːɡres/</em>
+                      <Volume2 strokeWidth={2.4} />
+                    </span>
+                  </div>
+                  <div className="ab-vocab-card ab-vocab-card-confident" aria-hidden="true">
+                    <strong>confident</strong>
+                    <span className="ab-vocab-ipa">
+                      <em>/ˈkɑːnfɪdənt/</em>
+                      <Volume2 strokeWidth={2.4} />
+                    </span>
+                  </div>
+                </div>
               </div>
             </div>
 

@@ -2,11 +2,13 @@
   width: 100%;
   height: 85px;
   padding: 0 7%;
-  display: flex;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr; /* kolom tengah = pill menu, selalu tepat di tengah */
+  column-gap: 16px;
   align-items: center;
-  justify-content: space-between;
 
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(241, 247, 255, 0.86);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 
@@ -19,6 +21,7 @@
 }
 
 .navbar-logo {
+  justify-self: start;
   font-size: 30px;
   font-weight: 800;
   color: #173b68;
@@ -30,59 +33,62 @@
   color: #78b9ec;
 }
 
+/* Container menu berbentuk kapsul (pill) putih */
 .navbar-menu {
   display: flex;
   align-items: center;
-  gap: 42px;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid rgba(95, 139, 190, 0.18);
+  box-shadow: 0 8px 24px rgba(23, 59, 104, 0.07);
 }
 
 .navbar-menu a {
-  position: relative;
-  padding: 6px 0;
+  padding: 10px 24px;
+  border-radius: 999px;
   color: #52677e;
   text-decoration: none;
   font-size: 14px;
-  transition: color 0.3s ease;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
 }
 
-/* Garis di bawah menu yang sedang aktif */
-.navbar-menu a::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 2px;
-  border-radius: 2px;
-  background: #287fc0;
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 0.35s ease;
+.navbar-menu a:hover {
+  background: rgba(120, 185, 236, 0.16);
+  color: #173b68;
 }
 
-.navbar-menu a.active::after {
-  transform: scaleX(1);
+/* Halaman yang sedang aktif: pill navy + teks putih */
+.navbar-menu a.active,
+.navbar-menu a.active:hover {
+  background: #173b68;
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(23, 59, 104, 0.22);
 }
 
-.navbar-menu a:hover:not(.active)::after {
-  transform: scaleX(0.4);
-}
-
-.navbar-menu a:hover,
-.navbar-menu a.active {
-  color: #287fc0;
+.navbar-menu a:focus-visible,
+.navbar-button:focus-visible,
+.navbar-logo:focus-visible {
+  outline: 2px solid #78b9ec;
+  outline-offset: 3px;
 }
 
 .navbar-button {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 13px 22px;
-  border-radius: 30px;
+  border-radius: 999px;
   background: #173b68;
   color: white;
   text-decoration: none;
   font-size: 13px;
+  white-space: nowrap;
   transition: 0.3s ease;
 }
 
@@ -91,10 +97,28 @@
   transform: translateY(-2px);
 }
 
+/* Tablet */
+@media (max-width: 820px) {
+  .navbar {
+    padding: 0 4%;
+  }
+
+  .navbar-menu a {
+    padding: 9px 16px;
+  }
+
+  .navbar-button {
+    padding: 11px 16px;
+  }
+}
+
+/* Mobile */
 @media (max-width: 650px) {
   .navbar {
     height: 72px;
     padding: 0 5%;
+    display: flex;
+    justify-content: space-between;
   }
 
   .navbar-logo {
@@ -102,14 +126,27 @@
   }
 
   .navbar-menu {
-    gap: 14px;
+    gap: 2px;
+    padding: 4px;
   }
 
   .navbar-menu a {
-    font-size: 11px;
+    padding: 9px 14px;
+    font-size: 12px;
   }
 
   .navbar-button {
     display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .navbar-logo {
+    font-size: 22px;
+  }
+
+  .navbar-menu a {
+    padding: 8px 10px;
+    font-size: 11.5px;
   }
 }

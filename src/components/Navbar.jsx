@@ -17,7 +17,7 @@ function Navbar({ activePage = "home" }) {
   const current = menuItems.find((item) => item.key === activePage);
 
   return (
-    <nav className="navbar">
+    <nav className="navbar" aria-label="Navigasi utama">
       <a href={current ? current.anchor : "/"} className="navbar-logo">
         NOLA<span>.</span>
       </a>
