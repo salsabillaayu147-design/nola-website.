@@ -15,8 +15,9 @@
 //   data-phone    = gambar smartphone (muncul dengan scale + slide)
 // =====================================================================
 import { useRef } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Clock, Heart, Play } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Check, Heart, Play } from "lucide-react";
 import Navbar from "../components/Navbar";
+import QuickQuiz from "../components/QuickQuiz";
 import useFeaturesAnimations from "../hooks/useFeaturesAnimations";
 
 // Aset smartphone (folder src/assets/fitur/)
@@ -389,56 +390,7 @@ function FeaturesPage() {
                 mempersiapkan langkah selanjutnya.
               </p>
 
-              <div className="ft-quiz-grid">
-                <div className="ft-card ft-card--tint ft-quick-quiz" data-reveal>
-                  <p className="ft-label">QUICK QUIZ</p>
-                  <span className="ft-pill ft-pill--sm">QUESTION 03 / 10</span>
-                  <p className="ft-card-hint">Choose the correct word.</p>
-                  <p className="ft-question ft-question--lg">
-                    They ___ to school{" "}
-                    <br />
-                    every morning.
-                  </p>
-                  <div className="ft-options ft-options--white" data-stagger data-pick>
-                    <Option letter="A">goes</Option>
-                    <Option letter="B" selected>go</Option>
-                    <Option letter="C">going</Option>
-                  </div>
-                  <p className="ft-caption ft-caption--sm">Short practice. Clearer understanding.</p>
-                </div>
-
-                <div className="ft-toefl" data-reveal>
-                  <div className="ft-toefl-bar">
-                    <span>NOLA&nbsp;&nbsp;/&nbsp;&nbsp;TOEFL-STYLE PRACTICE</span>
-                    <span className="ft-toefl-time">
-                      <Clock size={13} strokeWidth={2} /> 19:42
-                    </span>
-                  </div>
-                  <div className="ft-toefl-body">
-                    <p className="ft-label">STRUCTURE &amp; WRITTEN EXPRESSION</p>
-                    <p className="ft-card-hint">Question 12 of 40</p>
-                    <p className="ft-question ft-question--lg">
-                      The students have been studying English{" "}
-                      <br />
-                      ___ two years.
-                    </p>
-                    <div className="ft-options ft-options--grid" data-stagger data-pick>
-                      <Option letter="A">since</Option>
-                      <Option letter="B" selected>for</Option>
-                      <Option letter="C">during</Option>
-                      <Option letter="D">at</Option>
-                    </div>
-                    <div className="ft-toefl-foot">
-                      <span className="ft-prev">
-                        <ArrowLeft size={15} strokeWidth={1.8} /> Previous
-                      </span>
-                      <a href="#download" className="ft-btn ft-btn--sm">
-                        Next question <ArrowRight size={15} strokeWidth={1.8} />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <QuickQuiz />
 
               <p className="ft-caption ft-caption--serif-lg ft-quiz-caption" data-reveal>
                 Know what you understand—and what to revisit.

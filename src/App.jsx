@@ -1,57 +1,62 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Navbar from "./components/Navbar";
 import useNolaAnimations from "./hooks/useNolaAnimations";
 
 // Hero: komposit HP + layar Home (sudah menyatu), dan maskot Husky
-import heroMockup from "./assets/web/hero-mockup.webp";
-import husky from "./assets/web/husky.webp";
+import heroMockup from "./assets/web/home/hero-mockup.webp";
+import husky from "./assets/web/home/husky.webp";
 
 // A New Language: aset asli PNG (ukuran kecil)
 import grammarBook from "./assets/english grammar book.png";
 import vocabBook from "./assets/everyday words book.png";
 import headphones from "./assets/headphones.png";
 
-// Find Your Rhythm: satu gambar berisi HP Speaking + HP Vocabulary
-import vocabSpeaking from "./assets/web/rhythm-vocab-speaking.webp";
+// Find Your Rhythm: satu screenshot asli untuk tiap fitur
+import showGrammar from "./assets/web/showcase/grammar.webp";
+import showVocabulary from "./assets/web/showcase/vocabulary.webp";
+import showSpeaking from "./assets/web/showcase/speaking.webp";
+import showQuiz from "./assets/web/showcase/quiz.webp";
 
 // A Little Practice: empat HP
-import grammarScreen from "./assets/web/practice-grammar.webp";
-import practiceScreen from "./assets/web/practice-questions.webp";
-import quizScreen from "./assets/web/practice-quiz-results.webp";
-import tryoutScreen from "./assets/web/practice-tryout.webp";
+import grammarScreen from "./assets/web/learning-journey/practice-grammar.webp";
+import practiceScreen from "./assets/web/learning-journey/practice-questions.webp";
+import quizScreen from "./assets/web/learning-journey/practice-quiz-results.webp";
+import tryoutScreen from "./assets/web/learning-journey/practice-tryout.webp";
 
 import "./App.css";
 
 const rhythmFeatures = [
   {
-    number: "01",
-    title: "Grammar Journey",
+    id: "grammar",
+    title: "Grammar",
     text: "Build strong foundations, step by step.",
+    detail: "Follow the Grammar Journey from basic sentences to tenses. Each lesson you finish opens the way to the next.",
+    image: showGrammar,
+    alt: "NOLA Grammar Journey screen",
   },
   {
-    number: "02",
+    id: "vocabulary",
     title: "Vocabulary",
     text: "Discover words for the world around you.",
+    detail: "Browse words by category, from daily life to science, search for what you need, and keep favorites close.",
+    image: showVocabulary,
+    alt: "NOLA Vocabulary screen",
   },
   {
-    number: "03",
-    title: "Reading",
-    text: "Turn every passage into a new perspective.",
-  },
-  {
-    number: "04",
+    id: "speaking",
     title: "Speaking",
     text: "Find your voice. Practice with confidence.",
+    detail: "Choose a speaking topic and practice at your own pace. A checkmark shows what you have completed.",
+    image: showSpeaking,
+    alt: "NOLA Speaking Practice screen",
   },
   {
-    number: "05",
+    id: "quiz",
     title: "Quiz",
     text: "Put what you know into practice.",
-  },
-  {
-    number: "06",
-    title: "Learning Recommendations",
-    text: "Find a thoughtful next step in your learning.",
+    detail: "Read a short hint, pick the best answer, and test your understanding one question at a time.",
+    image: showQuiz,
+    alt: "NOLA Quiz screen",
   },
 ];
 
@@ -61,7 +66,7 @@ const practiceScreens = [
     label: "01 / GRAMMAR LEVELS",
     image: grammarScreen,
     alt: "NOLA Grammar Levels screen",
-    caption: "A clear path from the foundations.",
+    caption: "Start here: follow lessons in order and see which one comes next.",
     position: "below",
   },
   {
@@ -69,7 +74,7 @@ const practiceScreens = [
     label: "02 / PRACTICE QUESTIONS",
     image: practiceScreen,
     alt: "NOLA Practice Questions screen",
-    caption: "Learn by doing, one question at a time.",
+    caption: "Apply the lesson: a short hint helps you answer each question.",
     position: "above",
   },
   {
@@ -77,7 +82,7 @@ const practiceScreens = [
     label: "03 / QUIZ RESULTS",
     image: quizScreen,
     alt: "NOLA Quiz Results screen",
-    caption: "Reflect, revisit, and keep moving.",
+    caption: "Look back: check your score and revisit the topics you missed.",
     position: "above",
   },
   {
@@ -85,7 +90,7 @@ const practiceScreens = [
     label: "04 / TRYOUT PRACTICE",
     image: tryoutScreen,
     alt: "NOLA Tryout Practice screen",
-    caption: "Make room for a bigger challenge.",
+    caption: "Level up: try a longer, TOEFL-style practice test.",
     position: "above",
   },
 ];
@@ -93,6 +98,7 @@ const practiceScreens = [
 function App() {
   const rootRef = useRef(null);
   useNolaAnimations(rootRef);
+  const [activeFeature, setActiveFeature] = useState(rhythmFeatures[0].id);
 
   return (
     <>
@@ -266,35 +272,43 @@ function App() {
 
             <div className="rhythm-body">
               <ol className="rhythm-list">
-                {rhythmFeatures.map((item) => (
-                  <li key={item.number} className="rhythm-item">
-                    <span className="rhythm-number">{item.number}</span>
-                    <div>
-                      <h3>{item.title}</h3>
-                      <p>{item.text}</p>
-                    </div>
-                  </li>
-                ))}
+                {rhythmFeatures.map((item, index) => {
+                  const active = item.id === activeFeature;
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={`rhythm-item${active ? " is-active" : ""}`}
+                        aria-pressed={active}
+                        onClick={() => setActiveFeature(item.id)}
+                      >
+                        <span className="rhythm-number">0{index + 1}</span>
+                        <span className="rhythm-copy">
+                          <span className="rhythm-title">{item.title}</span>
+                          <span className="rhythm-text">{item.text}</span>
+                          <span className="rhythm-detail">
+                            <span>{item.detail}</span>
+                          </span>
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
 
               <div className="rhythm-visual">
                 <div className="rhythm-circle"></div>
 
-                <div className="rhythm-phones">
-                  <img
-                    src={vocabSpeaking}
-                    alt="NOLA Vocabulary screen"
-                    className="rhythm-phone rhythm-phone-vocab"
-                    width="1536"
-                    height="1024"
-                  />
-                  <img
-                    src={vocabSpeaking}
-                    alt="NOLA Speaking Practice screen"
-                    className="rhythm-phone rhythm-phone-speaking"
-                    width="1536"
-                    height="1024"
-                  />
+                <div className="rhythm-phone">
+                  {rhythmFeatures.map((item) => (
+                    <img
+                      key={item.id}
+                      src={item.image}
+                      alt={item.alt}
+                      aria-hidden={item.id !== activeFeature}
+                      className={item.id === activeFeature ? "is-active" : ""}
+                    />
+                  ))}
                 </div>
 
                 <p className="mini-label">

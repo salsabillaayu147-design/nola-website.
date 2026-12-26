@@ -1,0 +1,38 @@
+.ft-quiz-grid.is-finished { align-items: start; }
+.qz-progress { height: 6px; margin-top: 16px; border-radius: 99px; background: var(--ft-ice); overflow: hidden; }
+.qz-progress span { display: block; height: 100%; background: var(--ft-navy); transition: width 0.4s ease; }
+.qz-map { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 16px; }
+.qz-map span { padding: 9px 0; text-align: center; border-radius: 8px; border: 1px solid var(--ft-line); background: #fff; font-size: 13px; color: var(--ft-ink); transition: background-color 0.3s ease; }
+.qz-map .is-answered { background: var(--ft-ice); font-weight: 700; }
+.qz-map .is-current { border-color: var(--ft-navy); box-shadow: inset 0 0 0 1px var(--ft-navy); }
+.qz-opt { border: 0; width: 100%; font-family: inherit; text-align: left; cursor: pointer; transition: background-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease; }
+.ft-options--grid .qz-opt.is-selected { background: var(--ft-ice); box-shadow: inset 0 0 0 2px var(--ft-navy); font-weight: 700; }
+.qz-opt:active { transform: scale(0.98); }
+.qz-opt:focus-visible, .qz-prev:focus-visible, .ft-toefl .ft-btn:focus-visible { outline: 2px solid #287fc0; outline-offset: 2px; }
+.ft-toefl .ft-btn { border: 0; font-family: inherit; cursor: pointer; }
+.qz-prev { border: 0; background: none; font-family: inherit; cursor: pointer; }
+.qz-prev:disabled { opacity: 0.35; cursor: not-allowed; }
+.qz-warning { margin-top: 18px; padding: 12px 16px; border-radius: 8px; background: var(--ft-ice); font-size: 14px; line-height: 1.6; color: var(--ft-ink); }
+.qz-fade { animation: qz-in 0.35s ease; }
+@keyframes qz-in { from { opacity: 0; transform: translateX(12px); } }
+.qz-score { margin-top: 12px; font-size: clamp(64px, 8vw, 96px); line-height: 1; color: var(--ft-navy); }
+.qz-score small { font-size: 22px; }
+.qz-results .ft-question { margin: 12px 0 18px; }
+.qz-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; text-align: center; color: var(--ft-ink); }
+.qz-stats div { padding: 14px 6px; border-radius: 10px; background: var(--ft-ice-soft); }
+.qz-stats dt { font-size: 13px; }
+.qz-stats dd { margin: 4px 0 0; font-size: 28px; }
+.qz-review-title { margin: 30px 0 4px; color: var(--ft-navy); }
+.qz-review { list-style: none; padding: 0; color: var(--ft-ink); font-size: 14px; line-height: 1.7; }
+.qz-review li { margin-top: 12px; padding: 14px 16px; border-radius: 10px; background: var(--ft-ice-soft); border-left: 3px solid #2e8b67; }
+.qz-review li.is-wrong { border-left-color: #c0485a; }
+.qz-status { display: flex; justify-content: space-between; gap: 10px; }
+.qz-status strong { display: inline-flex; align-items: center; gap: 4px; color: #1f6b4e; }
+.is-wrong .qz-status strong { color: #a3364a; }
+.qz-review-q { margin: 6px 0; font-size: 16px; }
+.qz-why { margin-top: 6px; }
+.qz-end { justify-content: center; }
+@media (prefers-reduced-motion: reduce) {
+  .qz-fade { animation: none; }
+  .qz-progress span, .qz-opt { transition: none; }
+}

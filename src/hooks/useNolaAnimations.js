@@ -3,8 +3,8 @@
 // Semua animasi scroll website NOLA ada di file ini.
 //
 // Library : GSAP + ScrollTrigger + ScrollSmoother + SplitText
-// Desktop : smooth scroll, reveal per baris, parallax, section C di-pin
-// Mobile  : lebih sederhana (fade-up, tanpa pin, tanpa smooth scroll)
+// Desktop : smooth scroll, reveal per baris, parallax
+// Mobile  : lebih sederhana (fade-up, tanpa smooth scroll)
 // Reduced motion: tidak ada animasi sama sekali, semua konten langsung terlihat
 // =====================================================================
 import { useLayoutEffect } from "react";
@@ -222,64 +222,13 @@ export default function useNolaAnimations(rootRef) {
         /* ---------------------------------------------------------
            7. C. FIND YOUR RHYTHM
         --------------------------------------------------------- */
-        const body = one(".rhythm-body");
-        const items = q(".rhythm-item");
-        const vocab = one(".rhythm-phone-vocab");
-        const speak = one(".rhythm-phone-speaking");
-
-        gsap.from(".rhythm-circle", {
-          scale: 0.7, opacity: 0, duration: 1.4, ease: "expo.out",
-          scrollTrigger: { trigger: body, start: "top 80%", toggleActions: TA },
+        // Pergantian fitur diatur lewat klik (CSS transition), scroll tidak di-pin.
+        // Di sini hanya animasi masuk saat section terlihat.
+        const rhythmTrigger = { trigger: ".rhythm-body", start: "top 80%", toggleActions: TA };
+        gsap.from(".rhythm-circle", { scale: 0.7, opacity: 0, duration: 1.4, ease: "expo.out", scrollTrigger: rhythmTrigger });
+        gsap.from([".rhythm-list", ".rhythm-phone"], {
+          opacity: 0, y: 40, duration: 1, stagger: 0.15, ease: "power3.out", scrollTrigger: rhythmTrigger,
         });
-
-        if (desktop) {
-          // Pinned storytelling: visual tetap, daftar fitur berganti satu per satu
-          body.classList.add("is-story");
-          items[0]?.classList.add("is-active");
-
-          gsap.set(speak, { opacity: 0, x: -90, y: 40, scale: 0.94 });
-          gsap.set(vocab, { opacity: 0, x: 90, y: 40, scale: 0.94 });
-
-          // HP Speaking (di depan) masuk lebih dulu saat section terlihat
-          gsap.to(speak, {
-            opacity: 1, x: 0, y: 0, scale: 1, duration: 1.2, ease: "power3.out",
-            scrollTrigger: { trigger: body, start: "top 75%", toggleActions: TA },
-          });
-
-          // HP Vocabulary menyusul dari belakang saat scroll sampai fitur "Vocabulary"
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: body,
-              start: "top 100px",
-              end: () => `+=${Math.round(window.innerHeight * 1.8)}`,
-              pin: true,
-              scrub: 0.6,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-              onUpdate: (self) => {
-                const i = Math.min(items.length - 1, Math.floor(self.progress * items.length));
-                items.forEach((el, idx) => el.classList.toggle("is-active", idx === i));
-              },
-            },
-          });
-          tl.to({}, { duration: 1 }, 0); // panjang timeline = 1
-          tl.to(vocab, { opacity: 1, x: 0, y: 0, scale: 1, duration: 0.16, ease: "power2.out" }, 0.14);
-        } else {
-          // Mobile: tanpa pin, dua HP muncul bergantian
-          gsap.set([vocab, speak], { opacity: 0, y: 50 });
-          gsap.to(speak, {
-            opacity: 1, y: 0, duration: 1, ease: "power3.out",
-            scrollTrigger: { trigger: ".rhythm-visual", start: "top 85%", toggleActions: TA },
-          });
-          gsap.to(vocab, {
-            opacity: 1, y: 0, duration: 1, delay: 0.45, ease: "power3.out",
-            scrollTrigger: { trigger: ".rhythm-visual", start: "top 85%", toggleActions: TA },
-          });
-          gsap.from(items, {
-            opacity: 0, y: 24, duration: 0.8, stagger: 0.1, ease: "power3.out",
-            scrollTrigger: { trigger: ".rhythm-list", start: "top 88%", toggleActions: TA },
-          });
-        }
 
         /* ---------------------------------------------------------
            8. D. A LITTLE PRACTICE - empat HP muncul bertahap
@@ -365,4 +314,3 @@ export default function useNolaAnimations(rootRef) {
     return () => mm.revert();
   }, [rootRef]);
 }
-
