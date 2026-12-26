@@ -95,10 +95,14 @@ export default function QuickQuiz() {
     setConfirming(false);
   };
 
+  // Jawaban hanya bisa dipilih satu kali
   const choose = (choice) => {
+    if (answers[index] !== null) return;
+
     setAnswers((prev) =>
       prev.map((a, i) => (i === index ? choice : a))
     );
+
     setConfirming(false);
   };
 
@@ -287,6 +291,7 @@ export default function QuickQuiz() {
                       <button
                         type="button"
                         key={text}
+                        disabled={hasAnswered}
                         className={`ft-opt qz-opt${selected ? " is-selected" : ""}`}
                         aria-pressed={selected}
                         onClick={() => choose(c)}
